@@ -13,9 +13,8 @@ Submission deadline: **2026-05-30**
 > Categorizing workers based solely on their performance prior to AI introduction is potentially misleading. A more accurate classification would be "high," "medium," and "low" performance.
 
 **전략 (b) 본문 재작성:**
-- 본문 전체에서 "skill" → "proficiency" 또는 "pre-AI performance" 로 통일.
-- 분류 정의를 "사전 기간(1개월) 시간당 주문완료수 분포의 하위/중위/상위 1/3" 으로 명시적으로 문구화.
-- "skill" 단어가 인적 자본/일반화된 능력을 함축하지 않도록 footnote 추가.
+- "high/medium/low-skilled" → "high/medium/low-proficiency”로 전체 교체.
+- 설명 문장 추가: "AI 도입 전 산출 지표로 분류한 것이며, 라이더의 전반적인 노동에 대한 능력을 의미하지 않음"
 
 ### AE-2. Research Focus — Customer experience를 노동 관점에서도 봐야
 > The measurement of "Customer experience" can be as well viewed from the labour perspective, failing to investigate the actual inter-relationship between customers and workers in the context of AI adoption.
