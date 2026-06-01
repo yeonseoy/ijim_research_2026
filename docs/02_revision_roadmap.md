@@ -19,7 +19,7 @@
 
 ## Phase 1. 원본 결과 재현 (Reproduction)
 
-**목적:** 모든 추가 분석의 출발점은 원문과 동일한 baseline 결과. 재현이 안 되면 어떤 추가 분석도 의미가 없음.
+**목적:** 모든 추가 분석의 출dlr발점은 원문과 동일한 baseline 결과. 재현이 안 되면 어떤 추가 분석도 의미가 없음.
 
 ### 1.1 Data load 검증
 - `previous_resource/ISR_submitted ver_data.RData` 로딩

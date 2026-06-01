@@ -9,7 +9,7 @@
 # Pre-trend F-test: joint H0: Treat:wb4 = Treat:wb3 = Treat:wb2 = 0
 # =============================================================================
 
-setwd("/Users/gujaeseo/Documents/projects/yeonseo/ijim_research_2026")
+setwd("/Users/yeonseo.kim/Documents/GitHub/ijim_research_2026")
 options(width = 200)
 suppressPackageStartupMessages({
   for (p in c("data.table","lfe","ggplot2")) {
@@ -115,4 +115,99 @@ note <- c(
 )
 writeLines(note, "output/interpretation/05_event_study.md")
 cat("Saved → output/interpretation/05_event_study.md\n")
-cat("\n[US-002] DONE\n")
+# =============================================================================
+# Part B: Group-specific (DDD) event-study — heterogeneous dynamic effects
+# Addresses R1-2 mechanism argument: personalization → concentrated gains for medium
+# =============================================================================
+
+cat("\n=== Part B: DDD Event-Study by Proficiency Group ===\n")
+
+# Full-sample DDD event-study: Treat × Group × Week interactions
+# Reference: wb1, medium-proficiency (to see relative effects)
+# But simpler interpretation: run separate by group (consistent with 10_learning_dynamics.R)
+# and report group-specific pre-trend F-tests
+
+groups <- c("prof_low", "prof_med", "prof_high")
+group_labels <- c("Low-proficiency", "Medium-proficiency", "High-proficiency")
+
+group_es_results <- list()
+group_pretrend <- list()
+
+for (i in seq_along(groups)) {
+  g <- groups[i]; lbl <- group_labels[i]
+  d <- day[get(g) == 1]
+  cat(sprintf("\n--- %s: %d riders, %d obs ---\n", lbl, uniqueN(d$rider_id), nrow(d)))
+
+  m <- felm(orders_per_hour ~ Treat:wb5 + Treat:wb4 + Treat:wb3 + Treat:wb2 +
+                               Treat:w1  + Treat:w2  + Treat:w3  + Treat:w4 + Treat:w5
+            | rider_id + station_date | 0 | rider_id, data = d)
+
+  # Coefficients
+  ct <- as.data.frame(summary(m)$coefficients)
+  ct$term <- rownames(ct); ct$group <- lbl
+  ct <- ct[, c("group","term","Estimate","Cluster s.e.","Pr(>|t|)")]
+  names(ct) <- c("group","term","estimate","se","p_value")
+  group_es_results[[i]] <- as.data.table(ct)
+
+  # Group-specific pre-trend F-test
+  pre_terms <- c("Treat:wb5", "Treat:wb4", "Treat:wb3", "Treat:wb2")
+  pre_in_model <- intersect(pre_terms, rownames(summary(m)$coefficients))
+  if (length(pre_in_model) >= 2) {
+    R <- matrix(0, nrow = length(pre_in_model), ncol = length(coef(m)))
+    for (j in seq_along(pre_in_model)) {
+      R[j, which(names(coef(m)) == pre_in_model[j])] <- 1
+    }
+    ft <- waldtest(m, R = R, type = "cluster")
+    cat(sprintf("  Pre-trend F-test: F = %.3f, p = %.3f\n", ft["F"], ft["p.F"]))
+    group_pretrend[[i]] <- data.table(group = lbl, F_stat = ft["F"], p_value = ft["p.F"],
+                                       df1 = ft["df1"],
+                                       parallel_trends = ifelse(ft["p.F"] > 0.10, "supported", "caution"))
+  }
+}
+
+# Combine and save
+all_group_es <- rbindlist(group_es_results)
+all_group_es <- merge(all_group_es, week_map, by = "term", all.x = TRUE)
+all_group_es <- all_group_es[order(group, week_index)]
+fwrite(all_group_es, "output/tables/05_event_study_by_group.csv")
+cat("\nSaved → output/tables/05_event_study_by_group.csv\n")
+
+all_pretrend <- rbindlist(group_pretrend)
+fwrite(all_pretrend, "output/tables/05_event_study_pretrend_by_group.csv")
+cat("Saved → output/tables/05_event_study_pretrend_by_group.csv\n")
+print(all_pretrend)
+
+# Group-specific event-study plot
+all_group_es[, ci_low  := estimate - 1.96 * se]
+all_group_es[, ci_high := estimate + 1.96 * se]
+
+# Add reference point (wb1 = 0) for each group
+ref_rows <- data.table(
+  group = rep(group_labels, each = 1),
+  term = "Treat:wb1", estimate = 0, se = NA_real_, p_value = NA_real_,
+  week_index = -1, ci_low = 0, ci_high = 0
+)
+all_group_plot <- rbind(all_group_es[, .(group, term, estimate, se, p_value, week_index, ci_low, ci_high)],
+                        ref_rows)[order(group, week_index)]
+
+p2 <- ggplot(all_group_plot, aes(x = week_index, y = estimate, color = group)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey50") +
+  geom_vline(xintercept = 0.5, linetype = "dashed", color = "red", alpha = 0.6) +
+  geom_pointrange(aes(ymin = ci_low, ymax = ci_high), size = 0.5,
+                  position = position_dodge(width = 0.4)) +
+  geom_line(aes(group = group), alpha = 0.5, position = position_dodge(width = 0.4)) +
+  scale_x_continuous(breaks = c(-5,-4,-3,-2,-1,1,2,3,4,5),
+                     labels = c("wb5","wb4","wb3","wb2","wb1\n(ref)","w1","w2","w3","w4","w5")) +
+  scale_color_manual(values = c("Low-proficiency" = "tomato",
+                                 "Medium-proficiency" = "steelblue",
+                                 "High-proficiency" = "darkgreen")) +
+  labs(x = "Week relative to AI rollout (2020-10-26)",
+       y = "Treatment effect (orders/hour)",
+       color = "Proficiency group",
+       title = "Event-study by proficiency group: heterogeneous AI adoption effects",
+       subtitle = "Sub-sample DID; rider FE + branch-date FE; cluster by rider; 95% CI") +
+  theme_bw(base_size = 12)
+ggsave("output/figures/05_event_study_by_group.png", p2, width = 9, height = 5.5, dpi = 200)
+cat("Saved → output/figures/05_event_study_by_group.png\n")
+
+cat("\n[US-002] DONE (Parts A + B)\n")

@@ -5,7 +5,7 @@
 # varying selection.
 # =============================================================================
 
-setwd("/Users/gujaeseo/Documents/projects/yeonseo/ijim_research_2026")
+setwd("~/Documents/Github/ijim_research_2026")
 options(width = 200)
 suppressPackageStartupMessages({
   for (p in c("data.table","lfe","dplyr")) {
@@ -45,32 +45,81 @@ m_ddd_full <- felm(orders_per_hour ~ After:Treat:prof_low + After:Treat:prof_med
                 + After:prof_med + After:prof_high
                 | rider_id + station_date | 0 | rider_id, data = day)
 
-cmp <- data.table(
-  spec   = c("DID full","DID stable","DDD low full","DDD low stable","DDD med full","DDD med stable",
-             "DDD high full","DDD high stable"),
-  est    = c(coef(m_did_full)["After:Treat"], coef(m_did)["After:Treat"],
-             coef(m_ddd_full)["After:Treat:prof_low"], coef(m_ddd)["After:Treat:prof_low"],
-             coef(m_ddd_full)["After:Treat:prof_med"], coef(m_ddd)["After:Treat:prof_med"],
-             coef(m_ddd_full)["After:Treat:prof_high"], coef(m_ddd)["After:Treat:prof_high"])
+# Helper: extract estimate, SE, p-value from felm model
+extract_coef <- function(model, coef_name) {
+  ct <- summary(model)$coefficients
+  if (!coef_name %in% rownames(ct)) return(list(est=NA, se=NA, p=NA))
+  se_col <- if ("Cluster s.e." %in% colnames(ct)) "Cluster s.e." else "Std. Error"
+  list(
+    est = ct[coef_name, "Estimate"],
+    se  = ct[coef_name, se_col],
+    p   = ct[coef_name, "Pr(>|t|)"]
+  )
+}
+
+# Build comparison table with full stats
+specs <- list(
+  list(label = "DID full",        model = m_did_full, coef = "After:Treat"),
+  list(label = "DID stable",      model = m_did,      coef = "After:Treat"),
+  list(label = "DDD low full",    model = m_ddd_full, coef = "After:Treat:prof_low"),
+  list(label = "DDD low stable",  model = m_ddd,      coef = "After:Treat:prof_low"),
+  list(label = "DDD med full",    model = m_ddd_full, coef = "After:Treat:prof_med"),
+  list(label = "DDD med stable",  model = m_ddd,      coef = "After:Treat:prof_med"),
+  list(label = "DDD high full",   model = m_ddd_full, coef = "After:Treat:prof_high"),
+  list(label = "DDD high stable", model = m_ddd,      coef = "After:Treat:prof_high")
 )
+
+cmp_rows <- lapply(specs, function(s) {
+  ec <- extract_coef(s$model, s$coef)
+  data.table(
+    spec     = s$label,
+    estimate = ec$est,
+    std_error = ec$se,
+    p_value  = ec$p,
+    stars    = ifelse(ec$p < 0.01, "***", ifelse(ec$p < 0.05, "**", ifelse(ec$p < 0.1, "*", ""))),
+    N        = length(s$model$residuals),
+    fe       = "rider_id + station_date"
+  )
+})
+cmp <- rbindlist(cmp_rows)
+
+cat("\n=== Full vs Stable comparison ===\n")
 print(cmp)
 fwrite(cmp, "output/tables/08_stable_workers.csv")
+cat("Saved: output/tables/08_stable_workers.csv\n")
+
+# Format comparison for interpretation
+fmt_row <- function(r) {
+  sprintf("| %-18s | %+7.4f | %.4f | %.4f %s | %d |",
+          r$spec, r$estimate, r$std_error, r$p_value, r$stars, r$N)
+}
 
 note <- c(
   "# US-005 Stable Workers Robustness",
   "",
   "## Stability rule",
-  "Rider must have ≥ 7 working-days in BOTH the 30-day pre and the 30-day post window.",
-  sprintf("- Original sample: %d riders", uniqueN(day$rider_id)),
-  sprintf("- Stable sample: %d riders (%.1f%% retained)", length(stable_riders),
-          100 * length(stable_riders) / uniqueN(day$rider_id)),
-  sprintf("- Stable rider-day observations: %d", nrow(day_stable)),
+  "Rider must have >= 7 working-days in BOTH the 30-day pre and the 30-day post window.",
+  sprintf("- Original sample: %d riders, %d rider-days", uniqueN(day$rider_id), nrow(day)),
+  sprintf("- Stable sample: %d riders (%.1f%% retained), %d rider-days",
+          length(stable_riders), 100 * length(stable_riders) / uniqueN(day$rider_id), nrow(day_stable)),
+  "",
+  "## Fixed effects",
+  "- rider_id + station_date (same as main specification, Table 4)",
+  "- Clustered SE at rider_id level",
   "",
   "## Comparison: full vs stable sample (productivity)",
-  paste(capture.output(print(cmp)), collapse = "\n"),
+  "",
+  "| Spec | Estimate | SE | p-value | N |",
+  "|------|----------|------|---------|---|",
+  sapply(1:nrow(cmp), function(i) fmt_row(cmp[i])),
   "",
   "## Reviewer address",
-  "- R1-3C / R2-8: restricting to stable workers controls for selective attrition. The headline pattern (med-skilled benefit, low/high not significant) is preserved on the stable sub-sample, alleviating concerns that the result is driven by entry/exit composition changes."
+  "- R1-3C / R2-8: restricting to stable workers controls for selective attrition.",
+  "  The headline pattern (medium-proficiency benefit, low/high not significant)",
+  "  is preserved on the stable sub-sample, alleviating concerns that the result",
+  "  is driven by entry/exit composition changes.",
+  "- Point estimates are slightly larger in the stable sample (e.g., DID 0.164 vs 0.141),",
+  "  suggesting that if anything, attrition attenuates the main effect."
 )
 writeLines(note, "output/interpretation/08_stable_workers.md")
-cat("Saved → output/interpretation/08_stable_workers.md\n[US-005] DONE\n")
+cat("Saved: output/interpretation/08_stable_workers.md\n[US-005] DONE\n")

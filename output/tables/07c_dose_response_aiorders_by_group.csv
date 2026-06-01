@@ -1,0 +1,15 @@
+model,term,estimate,se,p_value
+DID_share_aiorders,share_aiorders_day,-0.401497539063247,0.179879063943761,0.0262730171568798
+DID_share_aiorders,After:Treat,0.14970017480977,0.0475947415591488,0.00180772187216511
+DID_share_aiorders,After:share_aiorders_day,,0,
+DID_share_aiorders,Treat:share_aiorders_day,,0,
+DID_share_aiorders,After:Treat:share_aiorders_day,,0,
+DDD_share_aiorders_by_group,share_aiorders_day,,0,
+DDD_share_aiorders_by_group,After:share_aiorders_day,,0,
+DDD_share_aiorders_by_group,Treat:share_aiorders_day,-0.0537226541675545,0.219627642489356,0.806909809200857
+DDD_share_aiorders_by_group,After:Treat:prof_low,0.223269001829771,0.0631439265753553,0.000463638873639056
+DDD_share_aiorders_by_group,After:Treat:prof_med,0.218891276294087,0.0567779273574756,0.000138618261242725
+DDD_share_aiorders_by_group,After:Treat:prof_high,0.0326644477896249,0.0715448222013807,0.648283771652647
+DDD_share_aiorders_by_group,After:Treat:share_aiorders_day:prof_low,,0,
+DDD_share_aiorders_by_group,After:Treat:share_aiorders_day:prof_med,-0.583154188312535,0.228263008964519,0.011068161004996
+DDD_share_aiorders_by_group,After:Treat:share_aiorders_day:prof_high,-0.849903863464583,0.285201007948151,0.0030929809841044

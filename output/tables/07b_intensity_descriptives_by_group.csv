@@ -1,0 +1,17 @@
+variable,group,n_riderdays,n_riders,mean,sd,min,p25,median,p75,max,pct_zero,pct_positive,test_method,test_statistic,test_df,p_value,significant_05
+ai_on_minutes,Low,1206,57,36.7171,130.0031,0,0,0,2.2333,1283.0667,0.5149,0.4851,,,,,
+ai_on_minutes,Medium,1367,58,45.6097,184.8325,0,0,0,1.6,2412.2,0.5026,0.4974,,,,,
+ai_on_minutes,High,1227,53,38.6254,126.8968,0,0,0,0.6167,1358.6,0.5681,0.4319,,,,,
+ai_on_minutes,All,3800,168,40.5323,151.1834,0,0,0,1.3833,2412.2,0.5276,0.4724,,,,,
+daily_ai_share,Low,1206,57,0.0911,0.2404,0,0,0,0.0074,1,0.5149,0.4851,,,,,
+daily_ai_share,Medium,1367,58,0.0905,0.2532,0,0,0,0.0039,1,0.5026,0.4974,,,,,
+daily_ai_share,High,1227,53,0.096,0.263,0,0,0,0.0017,1,0.5681,0.4319,,,,,
+daily_ai_share,All,3800,168,0.0925,0.2524,0,0,0,0.0037,1,0.5276,0.4724,,,,,
+daily_ai_share,TEST:Welch_ANOVA,,,,,,,,,,,,Welch ANOVA,0.1738,"2, 2514.2",0.8405,FALSE
+daily_ai_share,TEST:Low_vs_Medium,,,,,,,,,,,,Welch t-test (Bonferroni),,,1,FALSE
+daily_ai_share,TEST:Low_vs_High,,,,,,,,,,,,Welch t-test (Bonferroni),,,1,FALSE
+daily_ai_share,TEST:Medium_vs_High,,,,,,,,,,,,Welch t-test (Bonferroni),,,1,FALSE
+ai_on_minutes,TEST:Welch_ANOVA,,,,,,,,,,,,Welch ANOVA,1.0509,"2, 2517.7",0.3498,FALSE
+ai_on_minutes,TEST:Low_vs_Medium,,,,,,,,,,,,Welch t-test (Bonferroni),,,0.4638,FALSE
+ai_on_minutes,TEST:Low_vs_High,,,,,,,,,,,,Welch t-test (Bonferroni),,,1,FALSE
+ai_on_minutes,TEST:Medium_vs_High,,,,,,,,,,,,Welch t-test (Bonferroni),,,0.7741,FALSE

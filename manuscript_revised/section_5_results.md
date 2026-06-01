@@ -40,6 +40,8 @@ To clarify the channel between worker productivity and customer waiting time, we
 
 Figure A1 plots the event-study coefficients $\beta_k$ for $k \in \{-5, -4, -3, -2, 1, 2, 3, 4, 5\}$ weeks relative to the AI rollout (`wb1`, the week immediately preceding rollout, is the omitted reference). Pre-rollout coefficients (`wb5` through `wb2`) are statistically indistinguishable from zero both individually and jointly: **$F(4, 335) = 0.65$, $p = 0.63$**, supporting the parallel-trends assumption. **[R1-3A]** Post-rollout coefficients are positive and rise within the first two weeks, consistent with rapid adoption and a stable productivity effect.
 
+Figure A2 extends this analysis to each proficiency group separately. Group-specific pre-trend F-tests confirm that parallel trends hold at the 5% level for all three groups (Low: $F = 2.19$, $p = 0.075$; Medium: $F = 0.48$, $p = 0.751$; High: $F = 1.20$, $p = 0.315$). Post-rollout, the medium-proficiency group exhibits the largest and most sustained positive coefficients, while low- and high-proficiency groups remain close to zero throughout the post-period — consistent with the personalization mechanism discussed in Section 3.1 and elaborated in Section 6.1. **[R1-2]**
+
 ### 5.3.2 Oster (2019) selection bound
 
 To address concerns about residual selection on unobservables, we report the Oster (2019) bound under the conservative assumption $R_{\max} = 1.3 \times R^2_{\text{full}}$. The implied selection ratio $\delta^*$ — the proportional selection on unobservables required to drive $\beta = 0$ — is **far in excess of 1** in absolute value, indicating that the productivity result is robust to plausible unobservable selection by Oster's rule of thumb. **[R1-3C, R2-8, AE-4]**

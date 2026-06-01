@@ -10,13 +10,30 @@ We collaborated with a major food delivery platform in Korea. The platform recei
 
 Prior to October 26, 2020, the platform's default order-assignment mechanism in Busan was **manual broadcast dispatch**: each new customer order was broadcast to nearby riders, and the first rider to accept the order received the assignment. Under this scheme, riders had to evaluate, within seconds, several factors simultaneously — current location relative to pick-up and drop-off points, expected fees, time constraints, and how the new order would integrate with in-progress orders within the existing stack. Less-experienced riders were known to miss high-value or well-fitting orders under this regime, whereas more-experienced riders developed heuristics that conferred order-selection advantages.
 
-On October 26, 2020, the platform deployed an **order-assignment AI system** in Busan. The system replaced the broadcast-and-accept loop with automated one-to-one assignment between an incoming order and a candidate rider on the basis of a real-time match-quality score. Three design features distinguish the AI system from earlier rule-based dispatch: **[R1-2]**
+On October 26, 2020, the platform deployed an **order-assignment AI system** in Busan. The system replaced the broadcast-and-accept loop with automated one-to-one assignment between an incoming order and a candidate rider on the basis of a real-time match-quality score. To clarify what makes this system "AI-driven" rather than a conventional automation of the type many platforms have long employed, we distinguish among three dispatch paradigms: **[R1-2]**
 
-1. **Revealed-preference learning at the individual rider level.** The system draws on each rider's historical accept-decline and completion record to estimate a probabilistic distribution of order preferences conditional on the rider's logistical situation. This is a learning component, not a static rule.
+**Standard automated dispatch** — widely adopted across delivery and ride-hailing platforms — assigns orders by minimizing a *pre-specified, engineer-defined cost function*, typically physical distance or estimated time of arrival (ETA). Such systems apply uniform assignment rules: given identical logistical conditions, any two riders receive the same assignment regardless of individual behavioral history. The objective function is fixed and does not adapt to individual riders' decision patterns.
 
-2. **Dynamic, real-time match scoring.** The system evaluates rider-order match quality on the basis of the rider's current location, in-progress orders within the existing stack, and likely subsequent delivery routes. Match scores are updated continuously, allowing the system to respond to micro-level shifts in demand and supply.
+The **AI-based task-assignment system** introduced in our study setting departs from standard automated dispatch in three fundamental respects:
 
-3. **Automated assignment without broadcast.** When the AI mode is enabled, the system assigns the best-matched order directly; the rider must then accept and complete it. This design feature limits selective acceptance ("cherry-picking") and gaming of the broadcast mechanism.
+1. **Learned (rather than pre-specified) objective function.** The system employs a neural network trained on riders' historical acceptance decisions as the target variable. The optimization target is not "which assignment minimizes distance?" but "which order will this specific rider most likely accept, given the full situational context?" The objective function is *learned from behavioral data* rather than defined by engineers a priori.
+
+2. **Personalization through revealed-preference learning.** Because the model trains on individual-level acceptance histories, it constructs rider-specific preference functions. The same order, in the same location, at the same time, may be assigned to different riders depending on their demonstrated preference patterns — in contrast to standard automated dispatch, which would assign to whichever rider satisfies the uniform rule (e.g., nearest rider).
+
+3. **High-dimensional contextual pattern recognition.** The input feature space encompasses not only spatial variables (rider, store, and destination locations) but also entity-level characteristics (rider proficiency, store category, order type) and contextual state variables (the number of orders the rider currently holds, the directional trajectory of the rider's intended route, and other context visible to the rider at the moment of decision). The neural network captures non-linear interactions among these features — for instance, a rider's preference for a particular store type may depend on how many orders they currently hold — that cannot be expressed as closed-form assignment rules.
+
+The model was periodically retrained and deployed through A/B testing cycles rather than updated in real time (no online learning). Because routing preferences in the study context exhibited limited temporal drift, the primary improvement pathway was feature enrichment rather than retraining frequency.
+
+Table 1 summarizes the three paradigms.
+
+| | Manual Broadcast Dispatch | Standard Automated Dispatch | AI-Based Task Assignment (this study) |
+|---|---|---|---|
+| Assignment mechanism | Broadcast; rider self-selects (FCFS) | System assigns via uniform rule | System assigns via personalized prediction |
+| Objective function | None (rider discretion) | Pre-specified physical cost (distance, ETA) | Learned from rider acceptance behavior (neural network) |
+| Personalization | None | None | Rider-specific preference functions |
+| Information utilized | Order visibility to rider | Measurable logistics variables | Logistics + rider context + entity characteristics (high-dimensional) |
+
+**Implications for heterogeneous effects.** The personalization property has a direct empirical implication. A standard automated dispatch system applying uniform rules would be expected to produce relatively *uniform* productivity effects across riders. In contrast, a system that personalizes assignments based on individual behavioral history can differentially relieve binding constraints that vary across proficiency levels. We return to this mechanism in Section 6.
 
 Three points about the system's design objective merit emphasis. First, the system was designed to improve match quality between orders and riders, not to address inequality among riders. **[AE-3]** Second, the system optimizes only the order-to-rider match — the *first* stage of a multi-stage workflow that also includes stacking, pickup and drop-off sequencing, and routing. The AI does not direct or optimize these downstream stages. Third, riders are not required to use AI mode: they can switch it on or off in the rider app at any time. This adoption-decision element introduces the endogeneity that our matched DID/DDD design is built to address.
 

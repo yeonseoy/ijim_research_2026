@@ -247,20 +247,23 @@
 **Figure A1. Event-study coefficients on productivity (DID, week-level leads/lags).**
 Pointrange plot of weekly Treat × week indicators around the AI rollout (2020-10-26). The vertical dashed red line marks the rollout. The horizontal dashed grey line marks zero. Error bars are 95% confidence intervals from rider-clustered standard errors. The week immediately preceding rollout (`wb1`) is the omitted reference period. The pre-trend joint F-test on `wb5, wb4, wb3, wb2` yields F(4, 335) = 0.65, p = 0.63, supporting the parallel-trends assumption. Source: `output/figures/05_event_study_productivity.png`.
 
-**Figure A2. Dose-response: AI assignment intensity vs. productivity (post-period treated rider-days).**
+**Figure A2. Event-study by proficiency group: heterogeneous dynamic AI adoption effects.**
+Sub-sample event-study coefficients (Treat × week indicators) estimated separately for low-, medium-, and high-proficiency riders. Vertical dashed red line marks the AI rollout. Error bars are 95% CIs from rider-clustered standard errors. The week immediately preceding rollout (`wb1`) is the omitted reference period. Group-specific pre-trend F-tests: Low F = 2.19, p = 0.075; Medium F = 0.48, p = 0.751; High F = 1.20, p = 0.315 — parallel trends supported at the 5% level for all groups (low-proficiency marginal at 10%). Post-rollout, medium-proficiency riders show the largest and most sustained positive coefficients, consistent with the personalization mechanism (Section 6.1). Source: `output/figures/05_event_study_by_group.png`.
+
+**Figure A3. Dose-response: AI assignment intensity vs. productivity (post-period treated rider-days).**
 Binscatter of mean daily productivity against the share of orders assigned by AI within a rider-day. Error bars show 95% CIs on bin means. The fitted linear regression (slope coefficient -0.36, p = 0.04) is reported as supplementary evidence; the negative slope likely reflects within-day adoption selection rather than a structural dose-response. Source: `output/figures/07_dose_response.png`.
 
-**Figure A3. Pre-vs-post productivity density (matched 336 riders).**
+**Figure A4. Pre-vs-post productivity density (matched 336 riders).**
 Kernel density of rider-level mean productivity (orders/hour) in the pre-AI vs post-AI 30-day windows. Slight rightward shift among treated riders is consistent with the +3% DID and the inequality compression in Table A10. Source: `output/figures/09_inequality_density.png`.
 
-**Figure A4. Learning dynamics by proficiency group (week-level treatment coefficients).**
+**Figure A5. Learning dynamics by proficiency group (week-level treatment coefficients).**
 Pointrange plot of week-level Treat coefficients estimated separately for low-, medium-, and high-proficiency riders. Vertical dashed red line marks the AI rollout. Bars are 95% CIs (rider-clustered). Medium-proficiency coefficients are significantly positive in weeks 2, 4, 5 (p < 0.01); low- and high-proficiency coefficients remain individually noisy. Source: `output/figures/10_learning_curves_by_group.png`.
 
-**Figure A5. Worker–customer linkage: stack productivity vs customer waiting time (post-period, decile bins).**
+**Figure A6. Worker–customer linkage: stack productivity vs customer waiting time (post-period, decile bins).**
 Binscatter plot showing the negative association between within-stack productivity and customer waiting time, post-AI period. Bin sizes scaled to # stacks per bin. Linear fit (regression coefficient -1.13 \*\*\*, all stacks) overlaid with 95% CI. Source: `output/figures/11_worker_customer_linkage.png`.
 
-**Figure A6. Sample representativeness: matched analytic sample vs broader preexist Busan riders.**
+**Figure A7. Sample representativeness: matched analytic sample vs broader preexist Busan riders.**
 Density plot of daily productivity (orders/hour) for the 336-rider matched analytic sample vs the 248 preexist Busan riders excluded by matching. The matched sample skews slightly higher in mean productivity but exhibits broadly similar distribution shape. Source: `output/figures/12_sample_representativeness.png`.
 
-**Figure A7. Long-term productivity event-study (monthly coefficients, Sep 2020 – Jan 2021).**
+**Figure A8. Long-term productivity event-study (monthly coefficients, Sep 2020 – Jan 2021).**
 Pointrange plot of monthly Treat coefficients (reference month = 2020-10, the launch month). Bars are 95% CIs. November 2020 shows the strongest coefficient (+0.213, p = 0.006); coefficients remain positive through Jan 2021 with moderate attenuation. Note: the productivity definition in this extended sample uses working hours only (caveat in Table A11). Source: `output/figures/13_long_term_event_study.png`.

@@ -1,0 +1,4 @@
+group,n,mean_share,sd_share,mean_minutes,sd_minutes,mean_pct_days_on
+Low,57,0.1328,0.1881,41.79,75.59,0.5586
+Medium,58,0.1163,0.1916,51.81,108.32,0.5178
+High,53,0.1122,0.2406,42.78,100.55,0.4392

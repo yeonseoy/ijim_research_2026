@@ -1,0 +1,16 @@
+level,test,statistic,p_value,p_adjust,significant_05
+rider-day,Kruskal-Wallis: daily_ai_share,13.253,0.001325,,TRUE
+rider-day,Kruskal-Wallis: ai_on_minutes,13.267,0.001315,,TRUE
+rider-day,Pairwise Wilcox (share): Low vs High,,0.0114,bonferroni,TRUE
+rider-day,Pairwise Wilcox (share): Med vs High,,0.0019,bonferroni,TRUE
+rider-day,Pairwise Wilcox (share): Low vs Med,,1,bonferroni,FALSE
+rider-day,Pairwise Wilcox (min): Low vs High,,0.0171,bonferroni,TRUE
+rider-day,Pairwise Wilcox (min): Med vs High,,0.0014,bonferroni,TRUE
+rider-day,Pairwise Wilcox (min): Low vs Med,,1,bonferroni,FALSE
+rider,Kruskal-Wallis: mean_share,6.77,0.03388,,TRUE
+rider,Kruskal-Wallis: mean_minutes,4.887,0.08686,,FALSE
+rider,Kruskal-Wallis: pct_days_positive,4.441,0.1086,,FALSE
+rider,Pairwise Wilcox (share): Low vs High,,0.035,bonferroni,TRUE
+rider,Pairwise Wilcox (share): Med vs High,,0.162,bonferroni,FALSE
+rider,Pairwise Wilcox (share): Low vs Med,,1,bonferroni,FALSE
+rider,Pairwise Wilcox (pct_days): Low vs High,,0.15,bonferroni,FALSE

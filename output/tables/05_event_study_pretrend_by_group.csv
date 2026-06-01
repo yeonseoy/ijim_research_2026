@@ -1,0 +1,4 @@
+group,F_stat,p_value,df1,parallel_trends
+Low-proficiency,2.19232195456853,0.0745572243263158,4,caution
+Medium-proficiency,0.479243396201282,0.750906539712842,4,supported
+High-proficiency,1.19903718355793,0.315263141810951,4,supported

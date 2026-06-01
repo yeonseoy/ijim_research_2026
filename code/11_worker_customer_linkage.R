@@ -4,7 +4,7 @@
 # waiting time linkage (NOT formal mediation).
 # =============================================================================
 
-setwd("/Users/gujaeseo/Documents/projects/yeonseo/ijim_research_2026")
+setwd("~/Documents/Github/ijim_research_2026")
 options(width = 200)
 suppressPackageStartupMessages({
   for (p in c("data.table","lfe","ggplot2")) {
@@ -18,23 +18,23 @@ shift <- as.data.table(data_shift_matched1)
 
 # Stack-level: customer waiting time ~ stack productivity proxy
 # Productivity proxy at stack level: num_orders / total_duration (orders/min)
-shift[, stack_orders_per_min := fifelse(total_duration > 0, num_orders / total_duration, NA_real_)]
-shift[, stack_orders_per_hour := stack_orders_per_min * 60]
+#shift[, stack_orders_per_min := fifelse(total_duration > 0, num_orders / total_duration, NA_real_)]
+#shift[, stack_orders_per_hour := stack_orders_per_min * 60]
 
 # Linkage regression: avg_waiting ~ stack_orders_per_hour + controls
 # Subset: matched riders, post-AI period (where AI-driven productivity is at play)
-shift_post <- shift[After == 1]
-cat(sprintf("Post-period stacks: %d\n", nrow(shift_post)))
+#shift_post <- shift[After == 1]
+#cat(sprintf("Post-period stacks: %d\n", nrow(shift_post)))
 
 # Linear linkage on full sample
-m_link_all <- felm(avg_waiting ~ stack_orders_per_hour + avg_dist + num_orders
+m_link_all <- felm(avg_waiting ~ avg_duration_orders + avg_dist + num_orders
                    | rider_id + station_date + hourDOW | 0 | rider_id, data = shift)
 
 # Single-order vs stacked
-m_link_single  <- felm(avg_waiting ~ stack_orders_per_hour + avg_dist
+m_link_single  <- felm(avg_waiting ~ avg_duration_orders + avg_dist
                        | rider_id + station_date + hourDOW | 0 | rider_id,
                        data = shift[num_orders == 1])
-m_link_stacked <- felm(avg_waiting ~ stack_orders_per_hour + avg_dist + num_orders
+m_link_stacked <- felm(avg_waiting ~ avg_duration_orders + avg_dist + num_orders
                        | rider_id + station_date + hourDOW | 0 | rider_id,
                        data = shift[num_orders >= 2])
 
@@ -52,7 +52,7 @@ out <- rbind(extract(m_link_all,"all stacks"),
 fwrite(out, "output/tables/11_worker_customer_linkage.csv")
 
 # Visualization: binscatter of waiting vs stack productivity (post period)
-shift_post[, prod_bin := cut(stack_orders_per_hour,
+shift_post[, prod_bin := cut(avg_duration_orders,
                               breaks = quantile(stack_orders_per_hour, probs = seq(0,1,0.1), na.rm = TRUE),
                               include.lowest = TRUE)]
 binscatter <- shift_post[, .(mean_prod = mean(stack_orders_per_hour, na.rm = TRUE),

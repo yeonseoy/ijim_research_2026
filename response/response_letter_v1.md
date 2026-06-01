@@ -66,15 +66,23 @@ We thank the editor and the two reviewers for their thorough and constructive co
 
 > *The manuscript does not sufficiently distinguish AI-specific components from standard automated dispatch and optimization.*
 
-**Our response.** Section 3.1 of the revised manuscript characterizes the order-assignment AI along three design dimensions that distinguish it from manual broadcast or rule-based dispatch:
+**Our response.** We thank the reviewer for this important point. To address it, Section 3.1 of the revised manuscript now distinguishes among three dispatch paradigms: (1) manual broadcast dispatch, (2) standard automated dispatch, and (3) AI-based task-assignment systems. Our empirical identification compares (1) and (3). However, we recognize that the reviewer's concern centers on the conceptual distinction between (2) and (3)—that is, why the introduced system warrants the label "AI" rather than being a conventional optimization algorithm of the type many platforms have long employed.
 
-1. **Revealed-preference learning at the individual rider level** — the system learns each rider's accept/decline distribution conditional on logistical situation.
-2. **Dynamic, real-time match scoring** — match-quality scores are updated continuously on the basis of current location, in-progress orders, and likely subsequent routes.
-3. **Automated assignment without broadcast** — the system directly assigns the best-matched order, limiting selective acceptance.
+**What standard automated dispatch does.** Rule-based or optimization-based dispatch systems—common across delivery and ride-hailing platforms—assign orders by minimizing a pre-specified, engineer-defined cost function (typically physical distance or ETA). These systems apply *uniform* assignment rules: given identical logistical conditions, any rider would receive the same assignment regardless of individual behavioral history. The objective function is fixed and does not adapt.
 
-This characterization is now visible throughout the introduction and background sections.
+**What the AI system in our study does.** The introduced system departs from standard automated dispatch in three fundamental respects:
 
-**Manuscript change.** Section 1 (Introduction, AI characterization paragraph); Section 3.1 (Background, expanded system description with the three design features).
+1. **Learned objective function.** The system employs a neural network trained on riders' historical acceptance decisions. The optimization target is not "minimize distance" but "predict which order this specific rider will accept given the full situational context." The objective function is learned from behavioral data rather than pre-specified.
+
+2. **Personalization through revealed-preference learning.** Because the model trains on individual-level acceptance histories, it constructs rider-specific preference functions. The same order may be assigned to different riders depending on their demonstrated preference patterns—in contrast to standard dispatch, which would assign to whichever rider satisfies the uniform rule (e.g., nearest).
+
+3. **High-dimensional contextual pattern recognition.** The feature space encompasses spatial variables (rider, store, destination locations), entity-level characteristics (rider proficiency, store category, order type), and contextual state variables (orders currently held, intended route direction). The neural network captures non-linear interactions among these features that cannot be expressed as closed-form rules.
+
+**Why this distinction matters for our results.** The AI-specific property of *personalization* has a direct empirical implication. A standard automated dispatch system applying uniform rules would be expected to produce relatively uniform productivity effects across riders. In contrast, a system that personalizes based on individual behavioral history can differentially relieve binding constraints that vary across proficiency levels. This is consistent with our findings: productivity gains concentrate among medium-proficiency riders (whose binding constraint was task selection), while high-proficiency riders (who already selected efficiently) and low-proficiency riders (whose constraint is downstream execution) benefit less. The observed heterogeneous treatment effects and the compression of productivity dispersion (Gini: −0.005, Theil: −0.002) are patterns predicted by personalized AI assignment but not by uniform rule-based optimization.
+
+We have added a table (Table 1) comparing the three paradigms across four dimensions (assignment mechanism, objective function, personalization, information utilized) and a footnote clarifying that the empirical contrast is manual vs. AI, while the conceptual distinction between standard automation and AI is provided to explain *why* the system produces heterogeneous rather than uniform effects.
+
+**Manuscript change.** Section 3.1 (three-paradigm comparison with Table 1, expanded system description distinguishing the prior manual dispatch and standard automated dispatch from the neural-network-based acceptance prediction system); Section 6.1 (mechanism discussion linking AI personalization to heterogeneous effects).
 
 ### R1-3A. Event-study / dynamic DID
 

@@ -1,9 +1,9 @@
-spec,est
-DID full,0.14059971445682
-DID stable,0.163974542112644
-DDD low full,0.0883833128326064
-DDD low stable,0.0834305144645303
-DDD med full,0.249299477027857
-DDD med stable,0.282260930473731
-DDD high full,0.0670916854714016
-DDD high stable,0.10437011056584
+spec,estimate,std_error,p_value,stars,N,fe
+DID full,0.140599714,0.047110743,0.003049661,***,14102,rider_id + station_date
+DID stable,0.163974542,0.046967377,0.000557839,***,13250,rider_id + station_date
+DDD low full,0.088383313,0.071450189,0.216956476,,14102,rider_id + station_date
+DDD low stable,0.083430514,0.072926652,0.253580003,,13250,rider_id + station_date
+DDD med full,0.249299477,0.066109167,0.000192144,***,14102,rider_id + station_date
+DDD med stable,0.28226093,0.067696474,4.06619654553325e-05,***,13250,rider_id + station_date
+DDD high full,0.067091685,0.083534908,0.42245319,,14102,rider_id + station_date
+DDD high stable,0.104370111,0.079979043,0.192967502,,13250,rider_id + station_date
